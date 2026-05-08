@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REWIND AI | Meet Your Past</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: radial-gradient(circle, #1a1a1a, #000); 
+            color: white; 
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            overflow: hidden;
+        }
+        .card { 
+            width: 90%; 
+            max-width: 400px; 
+            background: rgba(20, 20, 20, 0.95); 
+            padding: 30px; 
+            border-radius: 25px; 
+            text-align: center; 
+            border: 1px solid #f1c40f;
+            box-shadow: 0 0 30px rgba(241, 196, 15, 0.1);
+        }
+        h1 { color: #f1c40f; margin-bottom: 10px; letter-spacing: 2px; font-size: 28px; }
+        #chat-display { 
+            background: #000; 
+            padding: 20px; 
+            border-radius: 15px; 
+            min-height: 120px; 
+            margin-bottom: 20px; 
+            color: #ddd; 
+            border: 1px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-style: italic;
+            line-height: 1.6;
+        }
+        input { 
+            width: 100%; 
+            padding: 15px; 
+            border-radius: 12px; 
+            border: 1px solid #444; 
+            background: #111; 
+            color: white; 
+            margin-bottom: 15px; 
+            outline: none;
+            font-size: 16px;
+        }
+        button { 
+            width: 100%; 
+            padding: 15px; 
+            border-radius: 12px; 
+            border: none; 
+            background: #f1c40f; 
+            color: black; 
+            font-weight: bold; 
+            font-size: 18px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(241, 196, 15, 0.3);
+        }
+        button:active { transform: scale(0.96); }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h1>REWIND AI</h1>
+        <p style="color: #888; font-size: 14px; margin-bottom: 15px;">Apne bachpan se baatein karein</p>
+        <div id="chat-display">Yaadon ka connection jod raha hoon... ✨</div>
+        <input type="text" id="userInput" placeholder="Yahan apna sawal likhein...">
+        <button onclick="talkToPast()">Magic Dekhein</button>
+    </div>
+
+    <script>
+        async function talkToPast() {
+            const input = document.getElementById('userInput');
+            const display = document.getElementById('chat-display');
+            const userText = input.value;
+
+            if(!userText) return alert("Pehle kuch likho toh sahi!");
+
+            display.innerText = "Beete kal ki awaaz dhoond raha hoon... ⏳";
+
+            const KEY = "AIzaSyBsrLCOlKwwSNpMkwgiycGz8sImId6eeAw";
+            // Hum Gemini 1.5 Flash aur v1beta ka combo use kar rahe hain jo sabse modern hai
+            const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${KEY}`;
+
+            try {
+                const response = await fetch(URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        contents: [{ 
+                            parts: [{ 
+                                text: "Act as a very cute 8-year-old boy. Give a short 1-line emotional reply in Hindi to this: " + userText 
+                            }] 
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.candidates && data.candidates.length > 0) {
+                    const reply = data.candidates[0].content.parts[0].text;
+                    display.innerText = reply;
+
+                    // --- VOICE ENGINE ---
+                    const msg = new SpeechSynthesisUtterance(reply);
+                    msg.lang = 'hi-IN';
+                    msg.pitch = 1.8; // Masoom bache ki patli awaaz
+                    msg.rate = 0.9;
+                    window.speechSynthesis.speak(msg);
+                    input.value = ""; 
+                } else {
+                    display.innerText = "Lagta hai bacha so gaya hai, ek baar phir pucho!";
+                }
+            } catch (err) {
+                display.innerText = "Network Error! Refresh karke phir se try karein.";
+                console.error(err);
+            }
+        }
+    </script>
+</body>
+</html>
